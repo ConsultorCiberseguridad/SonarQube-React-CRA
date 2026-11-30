@@ -1,0 +1,6 @@
+projectKey=React-Basico-CRA
+serverUrl=http://localhost:9000
+serverVersion=25.10.0.114319
+dashboardUrl=http://localhost:9000/dashboard?id=React-Basico-CRA
+ceTaskId=36e9a1cb-f055-467d-b2db-6e7505c2e1cf
+ceTaskUrl=http://localhost:9000/api/ce/task?id=36e9a1cb-f055-467d-b2db-6e7505c2e1cf

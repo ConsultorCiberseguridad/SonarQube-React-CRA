@@ -1,4 +1,4 @@
-name: SonarQube Analysis (React - GitHub Hosted VM)
+name: SonarQube Analysis (React - Local Self-Hosted)
 
 on:
   push:
@@ -7,24 +7,23 @@ on:
     branches: [ "main" ]
 
 jobs:
-  sonarqube:
-    runs-on: ubuntu-latest
+  sonarqube-local:
+    runs-on: self-hosted
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Recomendado para blame y análisis histórico en SonarQube
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - name: Install dependencies and build
         run: |
-          npm ci
+          npm install
           npm run build
 
       - name: Run SonarQube Scanner
