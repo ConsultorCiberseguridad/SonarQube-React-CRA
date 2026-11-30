@@ -22,6 +22,7 @@ jobs:
           node-version: "20"
 
       - name: Install dependencies and build
+        shell: cmd
         run: |
           npm install
           npm run build
