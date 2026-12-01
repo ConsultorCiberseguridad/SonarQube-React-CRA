@@ -2,6 +2,7 @@
   "name": "sitioreact",
   "version": "0.1.0",
   "private": true,
+  "homepage": "[https://consultorciberseguridad.github.io/SonarQube-React-CRA](https://consultorciberseguridad.github.io/SonarQube-React-CRA)"
   "dependencies": {
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
