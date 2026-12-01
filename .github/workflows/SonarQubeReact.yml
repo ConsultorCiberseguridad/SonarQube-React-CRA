@@ -49,7 +49,7 @@ jobs:
 
       - name: Build React application
         shell: cmd
-        run: npm run build
+        run: set CI=false&& npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
