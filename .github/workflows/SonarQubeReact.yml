@@ -1,13 +1,21 @@
-name: SonarQube Analysis (React - Local Self-Hosted)
+name: SonarQube First -> Build -> Deploy GitHub Pages
 
 on:
   push:
-    branches: [ "main", "develop" ]
-  pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
 
 jobs:
-  sonarqube-local:
+  security-build-deploy:
     runs-on: self-hosted
 
     steps:
@@ -21,16 +29,33 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install dependencies and build
+      - name: Install dependencies
         shell: cmd
-        run: |
-          npm install
-          npm run build
+        run: npm ci
 
-      - name: Run SonarQube Scanner
+      - name: Run SonarQube Scanner (Before Build)
         uses: SonarSource/sonarqube-scan-action@master
         with:
           skipSignatureVerification: true
+          args: >
+            -Dsonar.qualitygate.wait=true
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+      - name: Audit high and critical dependency vulnerabilities
+        shell: cmd
+        run: npm audit --audit-level=high
+
+      - name: Build React application
+        shell: cmd
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./build
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
