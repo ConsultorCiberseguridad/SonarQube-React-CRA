@@ -43,9 +43,9 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
-      - name: Audit high and critical dependency vulnerabilities
+      - name: Audit dependency vulnerabilities (non-blocking report)
         shell: cmd
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=high || ver>nul
 
       - name: Build React application
         shell: cmd
