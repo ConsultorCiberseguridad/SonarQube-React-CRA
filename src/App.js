@@ -5,7 +5,7 @@ function App() {
     <div className="App">
       <header className="App-header">
        
-            Pipeline  V9
+            Analisis Sast con Sonarqubea React basico con CRA -  V10
        
       </header>
     </div>
