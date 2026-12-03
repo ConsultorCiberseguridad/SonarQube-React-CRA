@@ -5,7 +5,7 @@ function App() {
     <div className="App">
       <header className="App-header">
        
-            Analisis Sast con Sonarqubea React basico con CRA -  V10
+            Analisis Sast con Sonarqube a sitio de React basico con CRA -  V11
        
       </header>
     </div>
