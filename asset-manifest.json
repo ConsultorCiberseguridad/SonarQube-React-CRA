@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/SonarQube-React-CRA/static/css/main.f855e6bc.css",
+    "main.js": "/SonarQube-React-CRA/static/js/main.f4f43f54.js",
+    "static/js/453.79388d5a.chunk.js": "/SonarQube-React-CRA/static/js/453.79388d5a.chunk.js",
+    "index.html": "/SonarQube-React-CRA/index.html",
+    "main.f855e6bc.css.map": "/SonarQube-React-CRA/static/css/main.f855e6bc.css.map",
+    "main.f4f43f54.js.map": "/SonarQube-React-CRA/static/js/main.f4f43f54.js.map",
+    "453.79388d5a.chunk.js.map": "/SonarQube-React-CRA/static/js/453.79388d5a.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.f855e6bc.css",
+    "static/js/main.f4f43f54.js"
+  ]
+}
