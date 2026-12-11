@@ -1,70 +1,90 @@
-# Getting Started with Create React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+<div align="center">
 
-## Available Scripts
+# 🛡️ Pipeline CI/CD Local: DevSecOps con SonarQube & React
 
-In the project directory, you can run:
+[![Estado del Pipeline](https://img.shields.io/badge/Pipeline-Operativo%20%26%20Funcional-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)](../../actions)
+[![Runner](https://img.shields.io/badge/Runner-Self--Hosted%20Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-requisitos-y-entorno-local)
+[![SonarQube](https://img.shields.io/badge/SonarQube-Quality%20Gate%20Activo-4E9BCD?style=for-the-badge&logo=sonarqube&logoColor=white)](#-control-de-calidad-y-seguridad-quality-gate)
+[![Node.js](https://img.shields.io/badge/Node.js-v20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](#-requisitos-y-entorno-local)
+[![React](https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](#-arquitectura-del-flujo)
+[![Deploy](https://img.shields.io/badge/Deploy-GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white)](#-despliegue-y-resultados)
 
-### `npm start`
+**Análisis estático de código (SAST) automatizado con SonarQube antes de la compilación, bloqueo preventivo mediante Quality Gate, auditoría de dependencias y despliegue continuo en GitHub Pages.**
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+</div>
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## 📌 Descripción General
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Este proyecto implementa un flujo **DevSecOps** de Integración Continua y Despliegue Continuo (**CI/CD**) ejecutado sobre un **runner `self-hosted` en Windows**.
 
-### `npm run build`
+El pipeline prioriza el enfoque *Shift-Left Security*: antes de compilar la aplicación React o publicar cambios en producción, el código fuente es evaluado contra una instancia local de **SonarQube**. Si el proyecto no cumple con las condiciones definidas en el **Quality Gate**, la ejecución se detiene automáticamente e impide tanto la generación del build como el despliegue en **GitHub Pages**.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+> [!IMPORTANT]
+> **Control Preventivo antes del Build (`-Dsonar.qualitygate.wait=true`):** El escáner de SonarQube espera el dictamen del servidor local antes de avanzar. Si el **Quality Gate** falla por vulnerabilidades, *Security Hotspots* sin revisar o incidencias críticas, el pipeline aborta la ejecución y **bloquea la compilación y el despliegue a la rama `gh-pages`**.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🔄 Arquitectura del Flujo
 
-### `npm run eject`
+```mermaid
+flowchart TD
+    A[🚀 Push a main o Ejecución Manual] --> B[💻 Runner Self-Hosted Windows]
+    B --> C[📦 Checkout + Node v20 + npm ci]
+    C --> D{🔍 SonarQube Scanner<br/>Quality Gate Wait}
+    
+    D -- "❌ Quality Gate Failed" --> E[🛑 Pipeline Detenido<br/>Build y Deploy Bloqueados]
+    D -- "✅ Quality Gate Passed" --> F[📋 Auditoría npm audit<br/>Reporte informativo]
+    F --> G[⚛️ Build de Producción React<br/>npm run build]
+    G --> H[🌐 Publicación en rama gh-pages<br/>peaceiris/actions-gh-pages]
+    H --> I[🟢 Sitio Activo en GitHub Pages]
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+    style A fill:#1f6feb,stroke:#58a6ff,color:#fff
+    style D fill:#9e6a03,stroke:#d29922,color:#fff
+    style E fill:#b62324,stroke:#f85149,color:#fff
+    style F fill:#30363d,stroke:#8b949e,color:#fff
+    style I fill:#238636,stroke:#3fb950,color:#fff
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## ⚙️ Etapas del Workflow (`.github/workflows/`)
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+1. **Obtención del código (`actions/checkout@v4`):** descarga el historial completo (`fetch-depth: 0`) necesario para que SonarQube calcule métricas sobre código nuevo y blame.
+2. **Preparación del entorno (`actions/setup-node@v4` + `npm ci`):** configura **Node.js v20** e instala las dependencias exactas definidas en `package-lock.json` mediante `cmd`.
+3. **Análisis SAST y Quality Gate (`SonarSource/sonarqube-scan-action@master`):** ejecuta el análisis estático conectándose al servidor local de SonarQube con `skipSignatureVerification: true` y `-Dsonar.qualitygate.wait=true`.
+4. **Auditoría de dependencias (`npm audit`):** genera un reporte informativo de vulnerabilidades de severidad alta (`--audit-level=high || ver>nul`) sin interrumpir el flujo por dependencias transitivas de desarrollo de `react-scripts`.
+5. **Compilación de producción (`npm run build`):** genera los artefactos optimizados de React en la carpeta `./build`.
+6. **Despliegue continuo (`peaceiris/actions-gh-pages@v3`):** publica el contenido compilado de `./build` en la rama `gh-pages` (`force_orphan: true`) para su publicación en **GitHub Pages**.
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 🛠️ Requisitos y Entorno Local
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+* **Sistema Operativo y Runner:** Windows con GitHub Actions Runner configurado como `self-hosted`.
+* **Servidor SonarQube Local:** instancia operativa y accesible desde el runner, con un **Quality Gate** asignado al proyecto.
+* **Runtime:** Node.js **v20** y `npm` instalados en el entorno.
+* **Secretos configurados en GitHub (`Settings -> Secrets and variables -> Actions`):**
+  * `SONAR_TOKEN`: token de autenticación generado en SonarQube para el proyecto.
+  * `SONAR_HOST_URL`: URL local de acceso al servidor SonarQube (por ejemplo, `http://localhost:9000`).
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## 🛡️ Control de Calidad y Seguridad (Quality Gate)
 
-### Analyzing the Bundle Size
+Para garantizar que ningún código inseguro llegue a producción, el proyecto utiliza un **Quality Gate** en SonarQube configurado para bloquear el flujo ante hallazgos relevantes:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+* **Vulnerabilities:** bloqueo si se detectan nuevas vulnerabilidades (`> 0`).
+* **Security Hotspots:** revisión obligatoria antes de aprobar el paso a compilación.
+* **Incidencias de severidad Alta / Crítica / Blocker:** umbral estricto que detiene el pipeline en el paso `Run SonarQube Scanner (Before Build)`.
 
-### Making a Progressive Web App
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## 🌐 Despliegue y Resultados
 
-### Advanced Configuration
+Una vez superado el **Quality Gate** y completado `npm run build`, el workflow actualiza automáticamente la rama `gh-pages` con los archivos estáticos listos para producción.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+* **Rama de publicación:** `gh-pages` (`/ (root)`).
+* **Configuración en `package.json`:** campo `"homepage"` apuntando a la URL pública del repositorio en GitHub Pages (`https://consultorciberseguridad.github.io/SonarQube-React-CRA`).
